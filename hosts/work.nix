@@ -16,7 +16,10 @@ in
   };
 
   # 2560x1600 has no clean 1.5 divisor; 1.333333 gives a 1920x1200 workspace.
-  wayland.windowManager.hyprland.settings.monitor = [ internal ];
+  wayland.windowManager.hyprland.settings.monitor = [
+    internal
+    "desc:Samsung Electric Company LS27AG32x H9JX100364,preferred,auto,1"
+  ];
 
   # kitty's font_size is the last one in the file; this overrides config/kitty/kitty.conf.
   programs.kitty.extraConfig = lib.mkAfter "font_size 9.0";
