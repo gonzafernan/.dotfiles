@@ -15,6 +15,8 @@ in
     email = "gonzalo.fernandez@nimbleone.io";
   };
 
+  home.packages = [ pkgs.glab ];
+
   # 2560x1600 has no clean 1.5 divisor; 1.333333 gives a 1920x1200 workspace.
   wayland.windowManager.hyprland.settings.monitor = [
     internal
