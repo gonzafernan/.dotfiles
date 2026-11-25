@@ -46,7 +46,7 @@ sudo $(readlink -f ~/.nix-profile/bin/non-nixos-gpu-setup)
 `work` also needs NVIDIA's libraries, which must match the kernel driver exactly, so the driver is held:
 
 ```sh
-sudo apt-mark hold nvidia-driver-580-open linux-modules-nvidia-580-open-generic
+sudo apt-mark hold nvidia-driver-595-open linux-modules-nvidia-595-open-generic
 ```
 
 To update it:

@@ -48,7 +48,7 @@ in
   # exactly (cat /sys/module/nvidia/version); bump together with apt, see README.md.
   targets.genericLinux.gpu.nvidia = {
     enable = true;
-    version = "580.178.04";
-    sha256 = "sha256-WXWobuRb/8tib1GuM9EWmxCBhqLqR61lHnLxP6S21vk=";
+    version = "595.99.02";
+    sha256 = "sha256-6HR3lYv3YwcFSTJL1a1slI66btIQ5EAFs+/4SUD24ew=";
   };
 }
