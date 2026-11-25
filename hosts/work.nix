@@ -3,6 +3,13 @@
 let
   internal = "eDP-1,preferred,auto,1.333333";
   hyprctl = "${config.wayland.windowManager.hyprland.finalPackage}/bin/hyprctl";
+  grep = "${pkgs.gnugrep}/bin/grep";
+  # The lid-open event is lost across suspend, so never leave eDP-1 as the only output disabled.
+  disableInternalIfDocked = pkgs.writeShellScript "disable-internal-if-docked" ''
+    if ${hyprctl} monitors | ${grep} '^Monitor ' | ${grep} -qv 'eDP-1'; then
+      ${hyprctl} keyword monitor eDP-1,disable
+    fi
+  '';
 in
 {
   imports = [ ../home.nix ];
@@ -28,14 +35,13 @@ in
 
   programs.noctalia.settings.widget.network.show_label = true;
 
-  # Lid closed only stays awake when docked (logind), so the panel can go dark safely.
   wayland.windowManager.hyprland.settings.bindl = [
-    ", switch:on:Lid Switch, exec, ${hyprctl} keyword monitor \"eDP-1,disable\""
+    ", switch:on:Lid Switch, exec, ${disableInternalIfDocked}"
     ", switch:off:Lid Switch, exec, ${hyprctl} keyword monitor \"${internal}\""
   ];
   # Reloads and logins re-enable every monitor, so re-apply a closed lid on each config load.
   wayland.windowManager.hyprland.settings.exec = [
-    "${pkgs.gnugrep}/bin/grep -q closed /proc/acpi/button/lid/*/state && ${hyprctl} keyword monitor eDP-1,disable"
+    "${grep} -q closed /proc/acpi/button/lid/*/state && ${disableInternalIfDocked}"
   ];
 
   # The external outputs hang off the NVIDIA GPU. Must match the host driver
