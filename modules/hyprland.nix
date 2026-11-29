@@ -63,6 +63,8 @@ in
         "match:class ^(Vivado)$, match:title .*Vivado [0-9.]+$, tile on"
         # Portal file dialogs aren't attached to their app, so they'd tile like a normal window.
         "match:class ^(xdg-desktop-portal-gtk)$, float on, size (monitor_w*0.6) (monitor_h*0.7), center on"
+        # kitty 0.50 asks to start maximized, which covers the rest of the workspace.
+        "match:class .*, suppress_event maximize"
       ];
 
       # home.sessionVariables never reach a GDM-launched session.
