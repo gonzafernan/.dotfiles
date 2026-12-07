@@ -4,7 +4,13 @@
   programs.tmux = {
     enable = true;
     shell = "${config.programs.zsh.package}/bin/zsh";
-    extraConfig = builtins.readFile ../config/tmux/tmux.conf;
+    # continuum autosaves from a hook in status-right, so it has to load after
+    # tmux.conf sets the status bar, not with the plugins below.
+    extraConfig = ''
+      ${builtins.readFile ../config/tmux/tmux.conf}
+      run-shell ${pkgs.tmuxPlugins.resurrect.rtp}
+      run-shell ${pkgs.tmuxPlugins.continuum.rtp}
+    '';
     plugins = [
       {
         # Pinned to the commit previously installed via tpm; nixpkgs' catppuccin
