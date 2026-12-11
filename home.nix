@@ -15,6 +15,7 @@
     ./modules/shell.nix
     ./modules/git.nix
     ./modules/obsidian.nix
+    ./modules/earlyoom.nix
   ];
 
   home.stateVersion = "24.11";

@@ -92,3 +92,15 @@ sudo systemd-tmpfiles --create /etc/tmpfiles.d/nix-pam-wrappers.conf
 
 If you get stuck at the lock screen: switch to a TTY (Ctrl+Alt+F3), log in, then run
 `loginctl list-sessions` and `loginctl unlock-session <id>`.
+
+### Swap
+
+Compressed swap in RAM, so a memory spike slows the machine down instead of
+freezing it before earlyoom (`modules/earlyoom.nix`) can react:
+
+```sh
+sudo apt install systemd-zram-generator
+sudo cp system/zram-generator.conf /etc/systemd/
+sudo systemctl daemon-reload
+sudo systemctl restart systemd-zram-setup@zram0.service   # the install starts it with a 4 GB default
+```
