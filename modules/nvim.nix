@@ -4,6 +4,8 @@
   home.packages = with pkgs; [
     # 24.11's 0.10.2 crashes on tinymist semantic tokens (neovim#30675).
     pkgsUnstable.neovim
+    # nvim-treesitter's main branch builds parsers with the CLI.
+    tree-sitter
     lua-language-server
     bash-language-server
     clang-tools
