@@ -95,6 +95,17 @@ sudo systemd-tmpfiles --create /etc/tmpfiles.d/nix-pam-wrappers.conf
 If you get stuck at the lock screen: switch to a TTY (Ctrl+Alt+F3), log in, then run
 `loginctl list-sessions` and `loginctl unlock-session <id>`.
 
+### Logic analyzer
+
+`work` only. Without the udev rules sigrok can only open the analyzer as root.
+Rerun after a libsigrok bump to pick up newly supported devices:
+
+```sh
+sudo cp ~/.local/share/libsigrok/udev/{60-libsigrok,61-libsigrok-plugdev}.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo usermod -aG plugdev "$USER"   # log out and back in afterwards
+```
+
 ### Swap
 
 Compressed swap in RAM, so a memory spike slows the machine down instead of

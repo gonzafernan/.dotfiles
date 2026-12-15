@@ -12,7 +12,7 @@ let
   '';
 in
 {
-  imports = [ ../home.nix ];
+  imports = [ ../home.nix ../modules/sigrok.nix ];
 
   home.username = "dell-1";
   home.homeDirectory = "/home/dell-1";
