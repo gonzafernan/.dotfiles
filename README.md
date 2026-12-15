@@ -43,19 +43,21 @@ activation warns that the drivers changed:
 sudo $(readlink -f ~/.nix-profile/bin/non-nixos-gpu-setup)
 ```
 
-`work` also needs NVIDIA's libraries, which must match the kernel driver exactly, so the driver is held:
+`work` also needs NVIDIA's libraries, which must match the kernel driver exactly, so the driver is held.
+The kernel is held with it: a newer kernel has no driver until the held modules are upgraded too.
 
 ```sh
-sudo apt-mark hold nvidia-driver-595-open linux-modules-nvidia-595-open-generic
+sudo apt-mark hold nvidia-driver-595-open linux-modules-nvidia-595-open-generic \
+  linux-generic linux-image-generic linux-headers-generic
 ```
 
-To update it:
+To update them:
 
-1. Unhold both packages, upgrade and reboot.
+1. Unhold all five packages, upgrade and reboot.
 2. In `hosts/work.nix`, set `version` to the output of `cat /sys/module/nvidia/version`
    and `sha256` to the output of
    `nix store prefetch-file https://download.nvidia.com/XFree86/Linux-x86_64/<version>/NVIDIA-Linux-x86_64-<version>.run`.
-3. Switch, rerun the setup command above, and hold both packages again.
+3. Switch, rerun the setup command above, and hold all five packages again.
 
 ### Chrome and Electron sandbox
 
