@@ -7,7 +7,6 @@
     nerd-fonts.jetbrains-mono
     typst
     pkgsUnstable.python3
-    zathura
   ];
 
   fonts.fontconfig.enable = true;
