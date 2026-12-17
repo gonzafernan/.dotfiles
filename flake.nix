@@ -13,7 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # No nixpkgs follows: noctalia only builds against nixos-unstable.
-    noctalia.url = "github:noctalia-dev/noctalia-shell/v5.3.0";
+    noctalia.url = "github:noctalia-dev/noctalia-shell/v5.8.0";
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, noctalia, ... }:
@@ -27,17 +27,16 @@
       };
       pkgs = import nixpkgs { inherit system config; };
       pkgsUnstable = import nixpkgs-unstable { inherit system config; };
-      # The lock screen hardcodes the "login" PAM service, whose Ubuntu stack Nix's
+      # The lock screen defaults to the "login" PAM service, whose Ubuntu stack Nix's
       # libpam can't parse (see README); give it its own /etc/pam.d/noctalia instead.
       # Hyprland (seen on 0.45) clears focus grabs as soon as they start, closing every panel
       # on open; skipping the protocol falls back to noctalia's click shield.
       noctaliaPkg = noctalia.packages.${system}.default.overrideAttrs (old: {
+        mesonFlags = old.mesonFlags ++ [ "-Dpam_service=noctalia" ];
         postPatch = old.postPatch + ''
-          substituteInPlace src/shell/lockscreen/lock_screen.cpp \
-            --replace-fail 'pamService = "login"' 'pamService = "noctalia"'
-          substituteInPlace src/wayland/wayland_connection.cpp \
-            --replace-fail 'if (interfaceName == hyprland_focus_grab_manager_v1_interface.name) {' \
-                           'if (false && interfaceName == hyprland_focus_grab_manager_v1_interface.name) {'
+          substituteInPlace src/shell/wayland/hyprland/focus_grab_service.cpp \
+            --replace-fail 'if (interface == hyprland_focus_grab_manager_v1_interface.name) {' \
+                           'if (false && interface == hyprland_focus_grab_manager_v1_interface.name) {'
         '';
       });
       mkHome = host: home-manager.lib.homeManagerConfiguration {

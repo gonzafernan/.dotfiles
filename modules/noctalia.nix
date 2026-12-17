@@ -1,5 +1,25 @@
-{ noctaliaPkg, lib, ... }:
+{ noctaliaPkg, lib, pkgs, ... }:
 
+let
+  # Pinned, with the OAuth refresh stubbed out: the refresh token rotates, so the plugin
+  # refreshing alongside Claude Code can leave either one logged out. It reuses Claude
+  # Code's token as-is and shows cached usage while that token is expired.
+  claudeUsagePlugin = pkgs.runCommand "noctalia-plugin-claudecode" {
+    src = pkgs.fetchFromGitHub {
+      owner = "noctalia-dev";
+      repo = "community-plugins";
+      rev = "2aa247e8fcfee57e520048e02eca3e33dfebfe67";
+      sparseCheckout = [ "claudecode" ];
+      hash = "sha256-Cl6g+yPwE6YwHInSzO5xA2d+jXDw3ofFfX2m553qMEc=";
+    };
+  } ''
+    mkdir $out
+    cp -r $src/claudecode $out/claudecode
+    chmod -R u+w $out
+    substituteInPlace $out/claudecode/get-claude-usage \
+      --replace-fail 'if [ -z "$refresh_token" ]; then' 'if true; then'
+  '';
+in
 {
   # Manual sudo step that has been missed before; see README.md.
   home.activation.checkNoctaliaPam = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -23,8 +43,18 @@
   programs.noctalia = {
     enable = true;
     package = noctaliaPkg;
+    extraPackages = [ pkgs.jq pkgs.curl ];
     systemd.enable = true;
     settings = {
+      # Explicit sources replace the defaults; later ones shadow earlier copies of a plugin.
+      plugins = {
+        enabled = [ "jrohland/claudecode" ];
+        source = [
+          { name = "official"; kind = "git"; location = "https://github.com/noctalia-dev/official-plugins"; enabled = true; }
+          { name = "community"; kind = "git"; location = "https://github.com/noctalia-dev/community-plugins"; enabled = true; }
+          { name = "nix"; kind = "path"; location = "${claudeUsagePlugin}"; enabled = true; }
+        ];
+      };
       theme = {
         mode = "dark";
         source = "builtin";
@@ -45,7 +75,7 @@
         margin_ends = 8;
         start = [ "workspaces" ];
         center = [ "clock" ];
-        end = [ "media" "tray" "notifications" "clipboard" "network" "bluetooth" "volume" "battery" "control-center" "session" ];
+        end = [ "media" "jrohland/claudecode:pill" "tray" "notifications" "clipboard" "network" "bluetooth" "volume" "battery" "control-center" "session" ];
       };
       widget = {
         media.hide_when_no_media = true;
