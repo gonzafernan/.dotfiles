@@ -124,6 +124,8 @@ in
         "$mod, Q, killactive"
         "$mod SHIFT, Q, exit"
         "$mod CTRL, L, exec, ${noctaliaPkg}/bin/noctalia msg session lock"
+        "$mod, C, exec, ${noctaliaPkg}/bin/noctalia msg panel-toggle clipboard"
+        "$mod, X, exec, ${noctaliaPkg}/bin/noctalia msg panel-toggle session"
         "$mod, F, fullscreen"
         "$mod, V, togglefloating"
 
